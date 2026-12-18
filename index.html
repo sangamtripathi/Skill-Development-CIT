@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ThreadBrief — Club Group Chat Summary Studio</title>
+  <meta name="description" content="Paste a long WhatsApp, Telegram, Discord, or Slack club group chat thread to instantly summarize key announcements, decisions, action items, dates, and open questions." />
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%230E7C5A'/><path d='M8 10.5C8 9.12 9.12 8 10.5 8h11C22.88 8 24 9.12 24 10.5v7c0 1.38-1.12 2.5-2.5 2.5H14l-4.5 3.5V20H10.5C9.12 20 8 18.88 8 17.5v-7z' fill='none' stroke='white' stroke-width='2' stroke-linejoin='round'/><path d='M12 12.5h8M12 15.8h5' stroke='white' stroke-width='2' stroke-linecap='round'/></svg>" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="brand" aria-label="ThreadBrief Home">
+          <div class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" />
+              <line x1="8" y1="10" x2="16" y2="10" />
+              <line x1="8" y1="14" x2="13" y2="14" />
+            </svg>
+          </div>
+          <div class="brand-text">
+            <span class="brand-name">ThreadBrief</span>
+            <span class="brand-sub">Club Chat Summarizer</span>
+          </div>
+        </div>
+        <span class="privacy-pill" title="All parsing and summarization runs locally in your browser">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          100% Local
+        </span>
+      </div>
+
+      <div class="topbar-actions">
+        <button id="btnHistory" class="btn btn-ghost" type="button" title="Saved Briefs">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          <span>Saved</span>
+          <span id="savedCount" class="count-badge hidden">0</span>
+        </button>
+
+        <button id="btnThreadView" class="btn btn-ghost" type="button" title="View cleaned chat transcript">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="16" y2="17"/></svg>
+          <span>Transcript</span>
+        </button>
+
+        <button id="btnAIModal" class="btn btn-ghost" type="button" title="AI Prompt & Optional API">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.912 5.813a2 2 0 0 0 1.275 1.275L21 12l-5.813 1.912a2 2 0 0 0-1.275 1.275L12 21l-1.912-5.813a2 2 0 0 0-1.275-1.275L3 12l5.813-1.912a2 2 0 0 0 1.275-1.275L12 3z"/></svg>
+          <span>AI Boost</span>
+        </button>
+
+        <button id="btnTheme" class="btn btn-icon" type="button" aria-label="Toggle dark mode" title="Toggle theme">
+          <svg id="iconMoon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          <svg id="iconSun" class="hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Mobile View Switcher -->
+    <div class="mobile-switcher" role="tablist" aria-label="Workspace view">
+      <button type="button" class="mobile-tab active" data-pane="input">Paste Chat</button>
+      <button type="button" class="mobile-tab" data-pane="output">Summary <span id="mobileInsightBadge" class="mini-pill">0</span></button>
+    </div>
+
+    <!-- Main Split Workspace -->
+    <main class="workspace" data-active-pane="input">
+      <!-- LEFT PANE: Chat Input Studio -->
+      <section class="pane pane-input" aria-label="Chat thread input">
+        <div class="pane-card input-card" id="dropZone">
+          <div class="drop-overlay" id="dropOverlay" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            <p>Drop your WhatsApp / chat <strong>.txt</strong> export here</p>
+          </div>
+
+          <div class="card-head">
+            <div>
+              <h2>Chat Thread</h2>
+              <p class="muted-sm">Paste a club conversation or drop a <code>.txt</code> export.</p>
+            </div>
+            <div class="head-actions">
+              <label class="btn btn-sm btn-outline" for="fileUpload" title="Upload .txt chat export">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                Upload .txt
+              </label>
+              <input id="fileUpload" type="file" accept=".txt,.md,.log,text/plain" hidden />
+              <button id="btnClear" class="btn btn-sm btn-ghost" type="button" title="Clear input">Clear</button>
+            </div>
+          </div>
+
+          <!-- Sample Quick-Load Pills -->
+          <div class="samples-bar">
+            <span class="samples-label">Try sample:</span>
+            <div id="samplePills" class="sample-pills"></div>
+          </div>
+
+          <!-- Controls Row -->
+          <div class="controls-grid">
+            <div class="field">
+              <label for="clubNameInput">Club / Group Name</label>
+              <input id="clubNameInput" type="text" placeholder="e.g., Robotics Club" />
+            </div>
+            <div class="field">
+              <label for="formatSelect">Format</label>
+              <select id="formatSelect">
+                <option value="auto">Auto-detect</option>
+                <option value="whatsapp_android">WhatsApp (Android)</option>
+                <option value="whatsapp_ios">WhatsApp (iOS)</option>
+                <option value="bracket_iso">Telegram / Discord</option>
+                <option value="slack_like">Slack</option>
+                <option value="plain_colon">Plain (Name: text)</option>
+              </select>
+            </div>
+            <div class="field field-full">
+              <div class="depth-row">
+                <label>Summary Depth</label>
+                <div class="segmented" role="radiogroup" aria-label="Summary depth">
+                  <button type="button" class="seg-btn" data-depth="concise">Concise</button>
+                  <button type="button" class="seg-btn active" data-depth="balanced">Balanced</button>
+                  <button type="button" class="seg-btn" data-depth="detailed">Detailed</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Textarea -->
+          <div class="editor-wrap">
+            <textarea
+              id="chatInput"
+              spellcheck="false"
+              placeholder="Paste your WhatsApp, Telegram, Discord, or Slack thread here...
+
+Example:
+12/14/2026, 09:02 - Priya: Reminder — Hackathon is Saturday Dec 19 at 9:30 AM.
+12/14/2026, 09:07 - Priya: Announcement: Moving venue to Innovation Hall Room 302.
+12/14/2026, 09:19 - Maya: I'll update and print 25 posters by Wednesday."
+            ></textarea>
+            <div class="editor-footer">
+              <span id="liveDetectBadge" class="detect-badge">Waiting for chat…</span>
+              <span id="charCount" class="muted-xs">0 lines</span>
+            </div>
+          </div>
+
+          <!-- Primary CTA -->
+          <div class="cta-row">
+            <button id="btnSummarize" class="btn btn-primary btn-lg" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+              Summarize Thread
+              <kbd class="kbd-hint">Ctrl+↵</kbd>
+            </button>
+          </div>
+
+          <!-- Export Tip -->
+          <details class="export-help">
+            <summary>How to export a WhatsApp group chat?</summary>
+            <ol>
+              <li>Open your club group chat in WhatsApp.</li>
+              <li>Tap the group name (iOS) or <strong>⋮ → More</strong> (Android).</li>
+              <li>Choose <strong>Export chat → Without media</strong>.</li>
+              <li>Unzip if needed and drop the <code>.txt</code> file here — or simply select and copy-paste messages directly.</li>
+            </ol>
+          </details>
+        </div>
+      </section>
+
+      <!-- RIGHT PANE: Summary Dashboard -->
+      <section class="pane pane-output" aria-label="Chat summary dashboard">
+        <div id="emptyState" class="empty-state hidden">
+          <div class="empty-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+          </div>
+          <h3>Ready to distill the noise</h3>
+          <p>Paste a club group-chat thread on the left or pick one of the sample chats to generate key announcements, decisions, action items, dates, and open questions.</p>
+          <button id="btnEmptyLoadSample" class="btn btn-primary" type="button">Load Robotics Club Sample</button>
+        </div>
+
+        <div id="summaryContent" class="summary-content">
+          <!-- Hero Brief Card -->
+          <div class="hero-card">
+            <div class="hero-top">
+              <div class="hero-title-group">
+                <div class="hero-meta-row">
+                  <span id="metaFormat" class="tag tag-neutral">WhatsApp (Android)</span>
+                  <span id="metaDateSpan" class="meta-text"></span>
+                  <span id="activeSpeakerChip" class="filter-chip hidden">
+                    <span>Filtered: <strong id="activeSpeakerName"></strong></span>
+                    <button id="btnClearSpeaker" type="button" aria-label="Clear speaker filter">×</button>
+                  </span>
+                </div>
+                <h1 id="summaryClubTitle">Coding &amp; Robotics Club</h1>
+              </div>
+
+              <div class="hero-actions no-print">
+                <button id="btnCopyWA" class="btn btn-sm btn-emerald" type="button" title="Copy formatted for pasting back into WhatsApp">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                  Copy for WhatsApp
+                </button>
+                <div class="dropdown-wrap">
+                  <button id="btnExportMenu" class="btn btn-sm btn-outline" type="button" aria-haspopup="menu" aria-expanded="false">
+                    Export
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+                  </button>
+                  <div id="exportMenu" class="dropdown-menu hidden" role="menu">
+                    <button type="button" role="menuitem" data-export="md-copy">Copy Markdown</button>
+                    <button type="button" role="menuitem" data-export="md-dl">Download .md</button>
+                    <button type="button" role="menuitem" data-export="txt-dl">Download .txt</button>
+                    <button type="button" role="menuitem" data-export="print">Print / Save PDF</button>
+                    <div class="dropdown-divider"></div>
+                    <button type="button" role="menuitem" data-export="save">Save to History</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="tldr-box">
+              <div class="tldr-label">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+                Executive TL;DR
+                <span id="aiGeneratedTag" class="tag tag-violet hidden">AI Enhanced</span>
+              </div>
+              <p id="tldrText"></p>
+            </div>
+
+            <!-- KPI Strip -->
+            <div class="kpi-grid">
+              <div class="kpi">
+                <span class="kpi-label">Messages Analyzed</span>
+                <div class="kpi-val-row">
+                  <span id="kpiMessages" class="kpi-val">0</span>
+                  <span id="kpiFiltered" class="kpi-sub">0 system</span>
+                </div>
+              </div>
+              <div class="kpi">
+                <span class="kpi-label">Members</span>
+                <div class="kpi-val-row">
+                  <span id="kpiMembers" class="kpi-val">0</span>
+                </div>
+              </div>
+              <div class="kpi">
+                <span class="kpi-label">Noise Filtered</span>
+                <div class="kpi-val-row">
+                  <span id="kpiNoise" class="kpi-val kpi-emerald">0%</span>
+                  <div class="noise-bar"><div id="noiseBarFill" class="noise-fill"></div></div>
+                </div>
+              </div>
+              <div class="kpi">
+                <span class="kpi-label">Key Highlights</span>
+                <div class="kpi-val-row">
+                  <span id="kpiHighlights" class="kpi-val">0</span>
+                  <span id="kpiActionDone" class="kpi-sub">0/0 done</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Sticky Tabs & Search Bar -->
+          <div class="tabs-toolbar no-print">
+            <nav class="summary-tabs" id="summaryTabs" role="tablist" aria-label="Summary sections">
+              <button type="button" class="tab-btn active" data-tab="overview">Overview</button>
+              <button type="button" class="tab-btn" data-tab="announcements">Announcements <span class="tab-count" id="cntAnn">0</span></button>
+              <button type="button" class="tab-btn" data-tab="decisions">Decisions <span class="tab-count" id="cntDec">0</span></button>
+              <button type="button" class="tab-btn" data-tab="actions">Actions <span class="tab-count" id="cntAct">0</span></button>
+              <button type="button" class="tab-btn" data-tab="schedule">Dates &amp; Links <span class="tab-count" id="cntSch">0</span></button>
+              <button type="button" class="tab-btn" data-tab="questions">Open <span class="tab-count" id="cntQ">0</span></button>
+              <button type="button" class="tab-btn" data-tab="timeline">Timeline</button>
+            </nav>
+
+            <div class="search-box">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              <input id="searchInput" type="search" placeholder="Search insights…" aria-label="Search summary insights" />
+            </div>
+          </div>
+
+          <!-- Tab Panels Container -->
+          <div id="tabPanels" class="tab-panels"></div>
+
+          <!-- Print-only Footer -->
+          <footer class="print-only print-footer">
+            Generated locally by ThreadBrief — Club Chat Summary Studio
+          </footer>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Slide-over: Original Transcript Drawer -->
+  <div id="transcriptBackdrop" class="drawer-backdrop hidden" aria-hidden="true"></div>
+  <aside id="transcriptDrawer" class="drawer hidden" aria-label="Full cleaned transcript">
+    <div class="drawer-head">
+      <div>
+        <h3>Cleaned Chat Transcript</h3>
+        <p id="transcriptMeta" class="muted-sm"></p>
+      </div>
+      <button type="button" class="btn btn-icon" data-close-drawer="transcript" aria-label="Close transcript">×</button>
+    </div>
+    <div class="drawer-search">
+      <input id="transcriptSearch" type="search" placeholder="Filter messages by keyword or sender…" />
+    </div>
+    <div id="transcriptBody" class="drawer-body transcript-list"></div>
+  </aside>
+
+  <!-- Slide-over: Saved Briefs History Drawer -->
+  <div id="historyBackdrop" class="drawer-backdrop hidden" aria-hidden="true"></div>
+  <aside id="historyDrawer" class="drawer hidden" aria-label="Saved summaries">
+    <div class="drawer-head">
+      <div>
+        <h3>Saved Briefs</h3>
+        <p class="muted-sm">Stored locally in your browser.</p>
+      </div>
+      <button type="button" class="btn btn-icon" data-close-drawer="history" aria-label="Close saved briefs">×</button>
+    </div>
+    <div id="historyBody" class="drawer-body"></div>
+  </aside>
+
+  <!-- Modal: AI Prompt & Optional BYO API -->
+  <div id="aiBackdrop" class="modal-backdrop hidden" aria-hidden="true"></div>
+  <div id="aiModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="aiModalTitle">
+    <div class="modal-head">
+      <div>
+        <h3 id="aiModalTitle">AI Boost (Optional)</h3>
+        <p class="muted-sm">The built-in engine works offline. Use this if you want LLM synthesis.</p>
+      </div>
+      <button type="button" class="btn btn-icon" id="btnCloseAI" aria-label="Close AI modal">×</button>
+    </div>
+    <div class="modal-tabs">
+      <button type="button" class="modal-tab active" data-ai-tab="prompt">Copy Prompt (Free)</button>
+      <button type="button" class="modal-tab" data-ai-tab="api">Connect API Key</button>
+    </div>
+    <div id="aiTabPrompt" class="modal-body">
+      <p class="muted-sm mb-8">Copy this pre-cleaned transcript with a club-secretary prompt into ChatGPT, Claude, or Gemini:</p>
+      <textarea id="llmPromptOutput" class="prompt-box" readonly></textarea>
+      <div class="modal-actions">
+        <button id="btnCopyPrompt" class="btn btn-primary" type="button">Copy Prompt</button>
+      </div>
+    </div>
+    <div id="aiTabApi" class="modal-body hidden">
+      <div class="notice-box mb-12">
+        Your API key is saved only in this browser's <code>localStorage</code> and sent directly to your chosen provider. Leave blank to stay 100% local.
+      </div>
+      <div class="field mb-12">
+        <label for="apiProvider">Provider</label>
+        <select id="apiProvider">
+          <option value="gemini">Google Gemini (gemini-2.0-flash)</option>
+          <option value="openai">OpenAI / Compatible (gpt-4o-mini)</option>
+        </select>
+      </div>
+      <div class="field mb-12">
+        <label for="apiKeyInput">API Key</label>
+        <input id="apiKeyInput" type="password" placeholder="Paste API key…" autocomplete="off" />
+      </div>
+      <div class="field mb-12" id="customEndpointWrap">
+        <label for="apiEndpoint">Endpoint URL (optional override)</label>
+        <input id="apiEndpoint" type="url" placeholder="https://api.openai.com/v1/chat/completions" />
+      </div>
+      <div id="aiApiStatus" class="api-status hidden"></div>
+      <div class="modal-actions">
+        <button id="btnSaveApiKey" class="btn btn-outline" type="button">Save Key</button>
+        <button id="btnRunAISummary" class="btn btn-primary" type="button">Generate AI TL;DR</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Stack -->
+  <div id="toastStack" class="toast-stack" aria-live="polite"></div>
+
+  <script src="js/samples.js"></script>
+  <script src="js/parser.js"></script>
+  <script src="js/summarizer.js"></script>
+  <script src="js/exporters.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
