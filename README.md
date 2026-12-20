@@ -1,5 +1,10 @@
 # ThreadBrief — Club Group Chat Summary Studio
 
+🔗 **Live demo:** https://sangamtripathi.github.io/Skill-Development-CIT/
+
+A fast, privacy-first web application that turns long WhatsApp, Telegram, Discord, and Slack club group-chat threads into crisp announcements, decisions, action items, dates, polls, and open questions.
+
+
 A fast, privacy-first web application that turns long WhatsApp, Telegram, Discord, and Slack club group-chat threads into crisp announcements, decisions, action items, dates, polls, and open questions.
 
 ## Features
@@ -19,10 +24,10 @@ A fast, privacy-first web application that turns long WhatsApp, Telegram, Discor
 - **Light & Dark Mode** with responsive mobile layout.
 
 ## Usage
-1. Open [index.html](index.html) in your browser.
+
+1. Open the [live app](https://sangamtripathi.github.io/Skill-Development-CIT/), or open `index.html` locally.
 2. Pick one of the 4 built-in club samples, paste a chat thread, or drag-and-drop a WhatsApp `.txt` export.
-3. Click **Summarize Thread** (or press `Ctrl+Enter` / `Cmd+Enter`).
-4. Review, check off tasks, pin highlights, and click **Copy for WhatsApp** to share the recap back with your club.
+...
 
 ## File Structure
 - `index.html` — Application shell, drawers, modals, and print footer
